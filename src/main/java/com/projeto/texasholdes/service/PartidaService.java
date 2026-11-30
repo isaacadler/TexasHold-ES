@@ -20,11 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.projeto.texasholdes.factory.CartaFactory;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +34,7 @@ public class PartidaService {
     private final JogadorRepository jogadorRepository;
     private final BaralhoService baralhoService;
     private final RegraPokerStrategy regraPokerStrategyPadrao;
+    private final CartaFactory cartaFactory;
 
     @Transactional
     public Long criarPartida(Long idCriador, Integer maxJogadores) {
@@ -137,12 +138,7 @@ public class PartidaService {
 
         for (Jogador jogador : partida.getJogadores()) {
             String cartasStr = cartasJogadores.getOrDefault(jogador.getId(), "");
-            List<Carta> cartas = Arrays.stream(cartasStr.split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .map(Carta::parse)
-                    .toList();
-
+            List<Carta> cartas = cartaFactory.criarMao(cartasStr);
             ResultadoAvaliacaoMao avaliacao = strategy.avaliar(cartas);
 
             pontuacoes.add(PontuacaoJogadorResponse.builder()
