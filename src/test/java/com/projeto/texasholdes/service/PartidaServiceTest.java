@@ -10,6 +10,7 @@ import com.projeto.texasholdes.entity.StatusPartida;
 import com.projeto.texasholdes.exception.BusinessException;
 import com.projeto.texasholdes.repository.JogadorRepository;
 import com.projeto.texasholdes.repository.PartidaRepository;
+import com.projeto.texasholdes.factory.CartaFactory;
 import com.projeto.texasholdes.strategy.AvaliadorMaoStrategy;
 import com.projeto.texasholdes.strategy.CartaAltaStrategy;
 import com.projeto.texasholdes.strategy.ParesStrategy;
@@ -48,7 +49,11 @@ class PartidaServiceTest {
     private BaralhoService baralhoService;
 
     @Spy
+    private CartaFactory cartaFactory = new CartaFactory();
+
+    @Spy
     private RegraPokerStrategy regraPokerStrategyPadrao = new RegraPokerStrategy();
+
 
     @InjectMocks
     private PartidaService partidaService;
@@ -177,5 +182,7 @@ class PartidaServiceTest {
         assertEquals("Um Par", resultado.getMelhorCombinacao());
         assertEquals(StatusPartida.FINALIZADA, partida.getStatus());
         verify(partidaRepository).save(partida);
+        verify(cartaFactory).criarMao("Rei de Copas, Rei de Espadas");
+        verify(cartaFactory).criarMao("2 de Ouros, 5 de Paus");
     }
 }
